@@ -198,7 +198,7 @@ export function EscrowStateMachine({ proof }: Props) {
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-white">Soroban Contract Interface</h3>
             <span className="rounded-md bg-violet-500/15 px-2 py-0.5 font-mono text-[11px] text-violet-300">
-              #![no_std] · soroban-sdk 22
+              #![no_std] · soroban-sdk 30
             </span>
           </div>
 

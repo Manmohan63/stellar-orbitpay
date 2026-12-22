@@ -14,13 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
       - name: Run Soroban Unit Tests
         working-directory: contracts/orbit_escrow
         run: cargo test -- --nocapture
       - name: Compile Soroban WASM Release
         working-directory: contracts/orbit_escrow
-        run: cargo build --target wasm32-unknown-unknown --release
+        run: cargo build --target wasm32v1-none --release
 
   gateway-pytest:
     name: FastAPI x402 Gateway Pytest Suite
@@ -33,7 +33,7 @@ jobs:
       - name: Install Gateway Dependencies
         run: pip install -r gateway/requirements.txt
       - name: Run Pytest Suite
-        run: pytest gateway/tests -v
+        run: python -m pytest gateway/tests -v
 
   explorer-build:
     name: Next.js Static Explorer Build

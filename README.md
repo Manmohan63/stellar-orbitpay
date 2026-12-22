@@ -64,7 +64,7 @@ sequenceDiagram
 ## Core Components
 
 ### 1. Soroban Rust Smart Contract (`contracts/orbit_escrow/`)
-- Real `#![no_std]` `soroban-sdk` (`22.0.0`) contract (`OrbitEscrowContract`):
+- Real `#![no_std]` `soroban-sdk` (`30.0.0`, Stellar Protocol 30) contract (`OrbitEscrowContract`):
   - `open_escrow(client, provider_agent, token, max_amount, sla_deadline, task_hash) -> u64` — pulls `max_amount` from `client` (`client.require_auth()`) into escrow custody.
   - `settle_with_proof(escrow_id, output_hash, metered_amount) -> SettlementReceipt` — requires `provider_agent.require_auth()`, enforces `now <= sla_deadline`, rejects replayed `output_hash` via `DataKey::UsedOutput(BytesN<32>)`, and atomically pays `metered_amount` to `provider_agent` while refunding `max_amount - metered_amount` to `client`.
   - `slash_expired(escrow_id) -> i128` — trustless full refund to `client` once `now > sla_deadline`.

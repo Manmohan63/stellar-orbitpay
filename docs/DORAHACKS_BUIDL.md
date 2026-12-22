@@ -32,9 +32,9 @@ Autonomous AI agents increasingly call external MCP servers, financial data orac
 ## Architecture Overview
 
 1. **Soroban Rust Smart Contract (`contracts/orbit_escrow/src/lib.rs`)**:
-   - `#![no_std]` `soroban-sdk 22.0` contract implementing `open_escrow`, `settle_with_proof`, `slash_expired`, `get_escrow`, `is_output_used`, and `get_stats`.
+   - `#![no_std]` `soroban-sdk 30.0` (Stellar Protocol 30) contract implementing `open_escrow`, `settle_with_proof`, `slash_expired`, `get_escrow`, `is_output_used`, and `get_stats`.
    - Enforces strict `client.require_auth()` and `provider_agent.require_auth()`, persistent `UsedOutput(BytesN<32>)` replay protection, storage TTL extension, and structured `EscrowError` codes.
-   - Verified with 8 Rust unit tests + `wasm32-unknown-unknown` release build in GitHub Actions CI.
+   - Verified with 8 Rust unit tests + `wasm32v1-none` release build in GitHub Actions CI.
 2. **HTTP 402 FastAPI Gateway & Buyer SDK (`gateway/`)**:
    - `@require_stellar_x402(price_stroops=..., asset="XLM"|"USDC")` FastAPI decorator intercepting unauthenticated AI/MCP calls with standard `X-Stellar-*` and `X-Soroban-Escrow` headers.
    - `HorizonPaymentVerifier` verifying real Horizon Testnet transactions, memo nonces, path payments, Ed25519 agent signatures (`X-Agent-Signature`), and atomic replay protection.
@@ -87,7 +87,7 @@ python scripts/run_testnet_transactions.py
 # Soroban Rust smart contract tests & WASM release build
 cd contracts/orbit_escrow
 cargo test -- --nocapture
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Next.js 14 Explorer UI
 cd ../../explorer

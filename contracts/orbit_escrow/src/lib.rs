@@ -1,7 +1,7 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, token, Address, BytesN, Env,
+    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, BytesN, Env,
 };
 
 const LEDGER_TTL_THRESHOLD: u32 = 17_280; // ~1 day at 5s ledger close
@@ -92,6 +92,42 @@ pub enum DataKey {
     Stats,
 }
 
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EscrowOpened {
+    #[topic]
+    pub escrow_id: u64,
+    pub client: Address,
+    pub provider_agent: Address,
+    pub token: Address,
+    pub max_amount: i128,
+    pub sla_deadline: u64,
+    pub task_hash: BytesN<32>,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EscrowSettled {
+    #[topic]
+    pub escrow_id: u64,
+    pub provider_agent: Address,
+    pub client: Address,
+    pub metered_amount: i128,
+    pub refund_amount: i128,
+    pub output_hash: BytesN<32>,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EscrowSlashed {
+    #[topic]
+    pub escrow_id: u64,
+    pub client: Address,
+    pub provider_agent: Address,
+    pub refunded_amount: i128,
+    pub slashed_at: u64,
+}
+
 #[contract]
 pub struct OrbitEscrowContract;
 
@@ -170,10 +206,16 @@ impl OrbitEscrowContract {
             .instance()
             .extend_ttl(LEDGER_TTL_THRESHOLD, LEDGER_TTL_BUMP);
 
-        env.events().publish(
-            (symbol_short!("escrow"), symbol_short!("opened"), escrow_id),
-            (client, provider_agent, token, max_amount, sla_deadline, task_hash),
-        );
+        EscrowOpened {
+            escrow_id,
+            client,
+            provider_agent,
+            token,
+            max_amount,
+            sla_deadline,
+            task_hash,
+        }
+        .publish(&env);
 
         Ok(escrow_id)
     }
@@ -258,16 +300,15 @@ impl OrbitEscrowContract {
             .instance()
             .extend_ttl(LEDGER_TTL_THRESHOLD, LEDGER_TTL_BUMP);
 
-        env.events().publish(
-            (symbol_short!("escrow"), symbol_short!("settled"), escrow_id),
-            (
-                record.provider_agent,
-                record.client,
-                metered_amount,
-                refund_amount,
-                output_hash.clone(),
-            ),
-        );
+        EscrowSettled {
+            escrow_id,
+            provider_agent: record.provider_agent,
+            client: record.client,
+            metered_amount,
+            refund_amount,
+            output_hash: output_hash.clone(),
+        }
+        .publish(&env);
 
         Ok(SettlementReceipt {
             escrow_id,
@@ -320,10 +361,14 @@ impl OrbitEscrowContract {
             .instance()
             .extend_ttl(LEDGER_TTL_THRESHOLD, LEDGER_TTL_BUMP);
 
-        env.events().publish(
-            (symbol_short!("escrow"), symbol_short!("slashed"), escrow_id),
-            (record.client, record.provider_agent, refund_amount, now),
-        );
+        EscrowSlashed {
+            escrow_id,
+            client: record.client,
+            provider_agent: record.provider_agent,
+            refunded_amount: refund_amount,
+            slashed_at: now,
+        }
+        .publish(&env);
 
         Ok(refund_amount)
     }

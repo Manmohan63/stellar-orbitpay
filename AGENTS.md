@@ -39,10 +39,10 @@ stellar-orbitpay/
 ### Verification Commands
 
 ```bash
-# 1. Soroban Rust Smart Contract (requires rustc + wasm32-unknown-unknown target)
+# 1. Soroban Rust Smart Contract (requires rustc + wasm32v1-none target)
 cd contracts/orbit_escrow
 cargo test -- --nocapture
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # 2. FastAPI x402 Gateway & Buyer SDK
 python -m venv .venv
@@ -179,4 +179,4 @@ For long-running or variable-compute AI tasks, buyer & provider agents use `cont
 2. **Strict Authorization**: Every state-mutating Soroban entrypoint must retain `require_auth()` checks (`client` on `open_escrow`, `provider_agent` on `settle_with_proof`).
 3. **Replay Protection**: Never remove `DataKey::UsedOutput(BytesN<32>)` in Soroban or `_consumed_tx_hashes` / `_consumed_nonces` in `HorizonPaymentVerifier`.
 4. **TTL Hygiene**: Always extend persistent and instance storage TTLs after writes in Soroban contracts.
-5. **Test Coverage**: Any change to `gateway/app/` must keep `pytest gateway/tests -v` passing (24+ tests), and any change to `contracts/orbit_escrow/` must pass `cargo test` and `wasm32-unknown-unknown` release build in CI.
+5. **Test Coverage**: Any change to `gateway/app/` must keep `pytest gateway/tests -v` passing (27+ tests), and any change to `contracts/orbit_escrow/` must pass `cargo test` and `wasm32v1-none` release build in CI.
