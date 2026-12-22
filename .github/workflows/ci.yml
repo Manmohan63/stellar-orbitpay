@@ -1,0 +1,65 @@
+name: OrbitPay x402 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  soroban-contract:
+    name: Soroban Rust Contract Tests & WASM Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Run Soroban Unit Tests
+        working-directory: contracts/orbit_escrow
+        run: cargo test -- --nocapture
+      - name: Compile Soroban WASM Release
+        working-directory: contracts/orbit_escrow
+        run: cargo build --target wasm32-unknown-unknown --release
+
+  gateway-pytest:
+    name: FastAPI x402 Gateway Pytest Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Gateway Dependencies
+        run: pip install -r gateway/requirements.txt
+      - name: Run Pytest Suite
+        run: pytest gateway/tests -v
+
+  explorer-build:
+    name: Next.js Static Explorer Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install & Build Explorer
+        working-directory: explorer
+        env:
+          NEXT_PUBLIC_BASE_PATH: /stellar-orbitpay
+        run: |
+          npm ci
+          npm run build
+
+  secret-scan:
+    name: Verify Zero Stellar Secret Keys
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan Tracked Files for Stellar Secret Keys (S...)
+        run: |
+          if git grep -En 'S[A-Z2-7]{55}' -- . ':!*.lock'; then
+            echo "ERROR: Potential Stellar secret key found in tracked files!"
+            exit 1
+          fi
+          echo "OK: Zero Stellar secret keys found."
