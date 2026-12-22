@@ -20,7 +20,11 @@ jobs:
         run: cargo test -- --nocapture
       - name: Compile Soroban WASM Release
         working-directory: contracts/orbit_escrow
-        run: cargo build --target wasm32v1-none --release
+        env:
+          STELLAR_CLI_VERSION: "30.0.0"
+        run: |
+          cargo build --target wasm32v1-none --release
+          ls -lh target/wasm32v1-none/release/orbit_escrow.wasm
 
   gateway-pytest:
     name: FastAPI x402 Gateway Pytest Suite
